@@ -13,6 +13,8 @@ Kichik savdo nuqtalari uchun brauzerda ishlaydigan ombor va savdo hisobi prototi
 - Miqdor va narx maydonlarini tekshirish.
 - Mahsulotlar va sotuvlarni brauzerning `localStorage` xotirasida saqlash.
 
+- Mahsulotlar va sotuvlar tarixini JSON zaxiralash, import qilish va tiklash.
+
 ## Ishga tushirish
 
 `index.html` faylini brauzerda oching yoki GitHub Pages orqali joylashtiring. Build vositasi va API kaliti talab qilinmaydi.
