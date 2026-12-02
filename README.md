@@ -31,6 +31,6 @@ Bu hali ko‘p foydalanuvchili buxgalteriya yoki POS tizimi emas. Ma’lumotlar 
 
 ## Keyingi bosqich
 
-Kunlik/oylik hisobotlar, CSV eksport, mahsulot kategoriyalari, xarajatlar hisobi va xavfsiz server bazasi.
+Kunlik/oylik filtrlar, mahsulot kategoriyalari, xarajatlar hisobi va xavfsiz server bazasi.
 
 Repo: https://github.com/bekiuz/BiznesOS
