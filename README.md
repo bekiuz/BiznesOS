@@ -27,7 +27,7 @@ Kichik savdo nuqtalari uchun brauzerda ishlaydigan ombor va savdo hisobi prototi
 
 ## MVP chegaralari
 
-Bu hali ko‘p foydalanuvchili buxgalteriya yoki POS tizimi emas. Ma’lumotlar faqat joriy brauzerda saqlanadi; server sinxronlash, xodim rollari, fiskal chek, bank integratsiyasi va server sinxronlash, xodim rollari, fiskal chek va bank integratsiyasi yo‘q. CSV fayllar lokal hisobot uchun; ular rasmiy fiskal yoki buxgalteriya hujjati o‘rnini bosmaydi.
+Bu hali ko‘p foydalanuvchili buxgalteriya yoki POS tizimi emas. Ma’lumotlar faqat joriy brauzerda saqlanadi; server sinxronlash, xodim rollari, fiskal chek va bank integratsiyasi yo‘q. CSV fayllar lokal hisobot uchun; ular rasmiy fiskal yoki buxgalteriya hujjati o‘rnini bosmaydi.
 
 ## Keyingi bosqich
 
