@@ -1,7 +1,7 @@
 "use strict";
 function escapeCell(value) {
   let text = String(value ?? "");
-  if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) text = "'" + text;
+  if (typeof value === "string" && /^[\u0000-\u0020]*[=+\-@]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 function toCsv(rows) {
