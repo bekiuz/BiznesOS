@@ -15,7 +15,7 @@ Kichik savdo nuqtalari uchun brauzerda ishlaydigan ombor va savdo hisobi prototi
 
 - Mahsulotlar va sotuvlar tarixini JSON zaxiralash, import qilish va tiklash.
 - Ombor qoldig‘i va to‘liq sotuvlar tarixini Excel bilan mos UTF-8 CSV formatida eksport qilish.
-- CSV eksportida formula ko‘rinishidagi matnlarni xavfsizlantirish.
+- CSV eksportida formula ko‘rinishidagi matnlarni xavfsizlantirish; sonli qiymatlar sonligicha qoladi.
 
 ## Ishga tushirish
 
