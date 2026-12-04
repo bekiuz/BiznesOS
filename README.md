@@ -14,6 +14,7 @@ Kichik savdo nuqtalari uchun brauzerda ishlaydigan ombor va savdo hisobi prototi
 - Mahsulotlar va sotuvlarni brauzerning `localStorage` xotirasida saqlash.
 
 - Mahsulotlar va sotuvlar tarixini JSON zaxiralash, import qilish va tiklash.
+- Ombor mahsulotlari va sotuvlar tarixini alohida CSV fayllarga eksport qilish (Excel uchun UTF-8 format).
 
 ## Ishga tushirish
 
@@ -25,6 +26,6 @@ Bu hali ko‘p foydalanuvchili buxgalteriya yoki POS tizimi emas. Ma’lumotlar 
 
 ## Keyingi bosqich
 
-Kunlik/oylik hisobotlar, CSV eksport, mahsulot kategoriyalari, xarajatlar hisobi va xavfsiz server bazasi.
+Kunlik/oylik hisobotlar, mahsulot kategoriyalari, xarajatlar hisobi va xavfsiz server bazasi.
 
 Repo: https://github.com/bekiuz/BiznesOS
