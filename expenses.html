@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0e16"><title>BiznesOS — Xarajatlar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0e16;color:#f2f4fa;font:15px system-ui,Segoe UI,sans-serif}header{padding:18px max(18px,calc((100% - 900px)/2));border-bottom:1px solid #252b3b;font-weight:800}header a{color:#a78bfa;text-decoration:none}.main{max-width:900px;margin:auto;padding:28px 18px}.muted,small{color:#9aa2b5}.panel,.stat{background:#151a27;border:1px solid #2b3244;border-radius:15px;padding:17px;margin:14px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat b{display:block;font-size:clamp(18px,4vw,25px);overflow-wrap:anywhere}.stat small{display:block;margin-top:5px}form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:9px}input,select,button{min-width:0;border-radius:10px;padding:12px;border:1px solid #343d52;background:#0d121d;color:#f3f4f8}button{background:#8b70f6;border:0;font-weight:700;cursor:pointer}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.expense{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #293247}.expense:last-child{border:0}.expense button{background:#293145;padding:8px 10px}.amount{font-weight:800;white-space:nowrap}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.toolbar button{background:#293145}#status{min-height:20px}@media(max-width:680px){form{grid-template-columns:1fr 1fr}form input:first-child{grid-column:1/-1}form button{grid-column:1/-1}.stats{grid-template-columns:1fr 1fr}.main{padding-top:18px}}
+</style>
+</head>
+<body>
+<header>BEKIUZ · <a href="./index.html">BIZNESOS</a> / XARAJATLAR</header>
+<main class="main">
+<h1>Biznes xarajatlari</h1><p class="muted">Xarajatlarni sana va kategoriya bo‘yicha qayd eting. Ma’lumotlar faqat ushbu brauzerda saqlanadi.</p>
+<section class="stats" aria-live="polite"><div class="stat"><b id="today">0</b><small>Bugungi xarajat</small></div><div class="stat"><b id="month">0</b><small>Shu oy xarajatlari</small></div><div class="stat"><b id="all">0</b><small>Jami xarajatlar</small></div></section>
+<section class="panel"><h2>Yangi xarajat</h2><form id="form"><input id="title" maxlength="120" required placeholder="Masalan: Yetkazib berish" aria-label="Xarajat nomi"><input id="amount" type="number" min="1" step="1" required placeholder="Summa (so‘m)" aria-label="Summa"><select id="category" aria-label="Kategoriya"><option>Mahsulot xaridi</option><option>Ijara</option><option>Transport</option><option>Kommunal</option><option>Ish haqi</option><option>Marketing</option><option>Boshqa</option></select><input id="date" type="date" required aria-label="Sana"><button type="submit">Saqlash</button></form><p id="status" class="muted" role="status" aria-live="polite"></p></section>
+<section class="panel"><div class="row"><h2>Xarajatlar tarixi</h2><select id="month-filter" aria-label="Oy bo‘yicha filter"><option value="all">Barcha oylar</option></select></div><div id="list"></div><div class="toolbar"><button id="export" type="button">CSV eksport</button><button id="backup" type="button">JSON zaxira</button></div></section>
+</main>
+<script>
+"use strict";
+const KEY="bizExpensesV1",el=id=>document.getElementById(id);
+const money=n=>Number(n).toLocaleString("uz-UZ")+" so‘m";
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+let expenses=[];try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(v))expenses=v.filter(x=>x&&typeof x.id==="string"&&typeof x.title==="string"&&Number.isSafeInteger(x.amount)&&x.amount>0&&typeof x.date==="string"&&typeof x.category==="string")}catch(_){}
+el("date").value=today();
+function persist(){localStorage.setItem(KEY,JSON.stringify(expenses));render()}
+function csvCell(v){let s=String(v??"");if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)}
+el("form").addEventListener("submit",e=>{e.preventDefault();const title=el("title").value.trim(),amount=Number(el("amount").value),date=el("date").value;if(!title||!Number.isSafeInteger(amount)||amount<1||!date){el("status").textContent="Ma’lumotlarni to‘g‘ri kiriting.";return}expenses.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2),title,amount,category:el("category").value,date});el("form").reset();el("date").value=today();el("status").textContent="Xarajat saqlandi.";persist()});
+function render(){const now=today(),ym=now.slice(0,7),sum=a=>a.reduce((s,x)=>s+x.amount,0);el("today").textContent=money(sum(expenses.filter(x=>x.date===now)));el("month").textContent=money(sum(expenses.filter(x=>x.date.startsWith(ym))));el("all").textContent=money(sum(expenses));const months=[...new Set(expenses.map(x=>x.date.slice(0,7)))].sort().reverse(),filter=el("month-filter"),old=filter.value;filter.innerHTML='<option value="all">Barcha oylar</option>'+months.map(m=>'<option value="'+m+'">'+m+'</option>').join("");filter.value=months.includes(old)?old:"all";const shown=expenses.filter(x=>filter.value==="all"||x.date.startsWith(filter.value));el("list").innerHTML=shown.map(x=>'<article class="expense"><div><strong>'+escapeHtml(x.title)+'</strong><br><small>'+escapeHtml(x.category)+' · '+escapeHtml(x.date)+'</small></div><div class="row"><span class="amount">'+money(x.amount)+'</span><button type="button" data-delete="'+escapeHtml(x.id)+'" aria-label="Xarajatni o‘chirish">O‘chirish</button></div></article>').join("")||'<p class="muted">Bu davrda xarajat yo‘q.</p>'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+el("list").addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(!confirm("Ushbu xarajat o‘chirilsinmi?"))return;expenses=expenses.filter(x=>x.id!==b.dataset.delete);persist()});
+el("month-filter").addEventListener("change",render);
+el("export").addEventListener("click",()=>{const rows=[["Nomi","Summa (so‘m)","Kategoriya","Sana"],...expenses.map(x=>[x.title,x.amount,x.category,x.date])];download("biznesos-xarajatlar-"+today()+".csv","\uFEFF"+rows.map(r=>r.map(csvCell).join(";")).join("\r\n"),"text/csv;charset=utf-8")});
+el("backup").addEventListener("click",()=>download("biznesos-xarajatlar-zaxira-"+today()+".json",JSON.stringify({app:"BiznesOS-expenses",version:1,expenses},null,2),"application/json"));
+render();
+</script>
+</body></html>
