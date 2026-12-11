@@ -13,7 +13,7 @@
 <h1>Biznes xarajatlari</h1><p class="muted">Xarajatlarni sana va kategoriya bo‘yicha qayd eting. Ma’lumotlar faqat ushbu brauzerda saqlanadi.</p>
 <section class="stats" aria-live="polite"><div class="stat"><b id="today">0</b><small>Bugungi xarajat</small></div><div class="stat"><b id="month">0</b><small>Shu oy xarajatlari</small></div><div class="stat"><b id="all">0</b><small>Jami xarajatlar</small></div></section>
 <section class="panel"><h2>Yangi xarajat</h2><form id="form"><input id="title" maxlength="120" required placeholder="Masalan: Yetkazib berish" aria-label="Xarajat nomi"><input id="amount" type="number" min="1" step="1" required placeholder="Summa (so‘m)" aria-label="Summa"><select id="category" aria-label="Kategoriya"><option>Mahsulot xaridi</option><option>Ijara</option><option>Transport</option><option>Kommunal</option><option>Ish haqi</option><option>Marketing</option><option>Boshqa</option></select><input id="date" type="date" required aria-label="Sana"><button type="submit">Saqlash</button></form><p id="status" class="muted" role="status" aria-live="polite"></p></section>
-<section class="panel"><div class="row"><h2>Xarajatlar tarixi</h2><select id="month-filter" aria-label="Oy bo‘yicha filter"><option value="all">Barcha oylar</option></select></div><div id="list"></div><div class="toolbar"><button id="export" type="button">CSV eksport</button><button id="backup" type="button">JSON zaxira</button></div></section>
+<section class="panel"><div class="row"><h2>Xarajatlar tarixi</h2><select id="month-filter" aria-label="Oy bo‘yicha filter"><option value="all">Barcha oylar</option></select></div><div id="list"></div><div class="toolbar"><button id="export" type="button">CSV eksport</button><button id="backup" type="button">JSON zaxira</button><button id="restore" type="button">Zaxiradan tiklash</button><input id="restore-file" type="file" accept=".json,application/json" hidden></div></section>
 </main>
 <script>
 "use strict";
@@ -32,6 +32,22 @@ el("list").addEventListener("click",e=>{const b=e.target.closest("[data-delete]"
 el("month-filter").addEventListener("change",render);
 el("export").addEventListener("click",()=>{const rows=[["Nomi","Summa (so‘m)","Kategoriya","Sana"],...expenses.map(x=>[x.title,x.amount,x.category,x.date])];download("biznesos-xarajatlar-"+today()+".csv","\uFEFF"+rows.map(r=>r.map(csvCell).join(";")).join("\r\n"),"text/csv;charset=utf-8")});
 el("backup").addEventListener("click",()=>download("biznesos-xarajatlar-zaxira-"+today()+".json",JSON.stringify({app:"BiznesOS-expenses",version:1,expenses},null,2),"application/json"));
+
+el("restore").addEventListener("click",()=>el("restore-file").click());
+el("restore-file").addEventListener("change",async()=>{
+ const file=el("restore-file").files&&el("restore-file").files[0]; if(!file)return;
+ try{
+  if(file.size>2*1024*1024)throw new Error("Zaxira fayli 2 MB dan kichik bo‘lishi kerak.");
+  const payload=JSON.parse(await file.text());
+  if(!payload||payload.app!=="BiznesOS-expenses"||payload.version!==1||!Array.isArray(payload.expenses)||payload.expenses.length>50000)throw new Error("Zaxira formati mos emas.");
+  const allowed=new Set(["Mahsulot xaridi","Ijara","Transport","Kommunal","Ish haqi","Marketing","Boshqa"]);
+  const valid=payload.expenses.every(x=>x&&typeof x.id==="string"&&x.id.length<=100&&typeof x.title==="string"&&x.title.trim().length>0&&x.title.length<=120&&Number.isSafeInteger(x.amount)&&x.amount>0&&typeof x.date==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date)&&!Number.isNaN(Date.parse(x.date+"T00:00:00"))&&allowed.has(x.category));
+  if(!valid)throw new Error("Zaxirada noto‘g‘ri yoki qo‘llab-quvvatlanmaydigan yozuv bor.");
+  if(!confirm("Mavjud xarajatlar zaxiradagi "+payload.expenses.length+" ta yozuv bilan almashtirilsinmi?"))return;
+  expenses=payload.expenses;persist();el("status").textContent="Xarajatlar zaxiradan tiklandi.";
+ }catch(error){el("status").textContent="Tiklash amalga oshmadi: "+error.message}
+ finally{el("restore-file").value=""}
+});
 render();
 </script>
 </body></html>
