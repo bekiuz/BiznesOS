@@ -41,7 +41,7 @@ el("restore-file").addEventListener("change",async()=>{
   const payload=JSON.parse(await file.text());
   if(!payload||payload.app!=="BiznesOS-expenses"||payload.version!==1||!Array.isArray(payload.expenses)||payload.expenses.length>50000)throw new Error("Zaxira formati mos emas.");
   const allowed=new Set(["Mahsulot xaridi","Ijara","Transport","Kommunal","Ish haqi","Marketing","Boshqa"]);
-  const valid=payload.expenses.every(x=>x&&typeof x.id==="string"&&x.id.length<=100&&typeof x.title==="string"&&x.title.trim().length>0&&x.title.length<=120&&Number.isSafeInteger(x.amount)&&x.amount>0&&typeof x.date==="string"&&/^\d{4}-\\d{2}-\\d{2}$/.test(x.date)&&!Number.isNaN(Date.parse(x.date+"T00:00:00"))&&allowed.has(x.category));
+  const valid=payload.expenses.every(x=>x&&typeof x.id==="string"&&x.id.length<=100&&typeof x.title==="string"&&x.title.trim().length>0&&x.title.length<=120&&Number.isSafeInteger(x.amount)&&x.amount>0&&typeof x.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&!Number.isNaN(Date.parse(x.date+"T00:00:00"))&&allowed.has(x.category));
   if(!valid)throw new Error("Zaxirada noto‘g‘ri yoki qo‘llab-quvvatlanmaydigan yozuv bor.");
   if(!confirm("Mavjud xarajatlar zaxiradagi "+payload.expenses.length+" ta yozuv bilan almashtirilsinmi?"))return;
   expenses=payload.expenses;persist();el("status").textContent="Xarajatlar zaxiradan tiklandi.";
