@@ -40,6 +40,18 @@ test('rejects fractional inventory quantities', () => {
   assert.match(app.alerts[0], /butun miqdorni/);
 });
 
+test('rejects zero, negative and non-finite sale prices', () => {
+  for (const price of ['0', '-1', 'Infinity', 'NaN']) {
+    const app = createApp();
+    app.elements.name.value = 'Choy';
+    app.elements.price.value = price;
+    app.elements.qty.value = '2';
+    app.context.add();
+    assert.equal(JSON.parse(app.localStorage.bizProducts).length, 0, `price ${price} must be rejected`);
+    assert.equal(app.alerts.length, 1);
+  }
+});
+
 test('records a sale and decreases stock by an integer quantity', () => {
   const app = createApp();
   app.elements.name.value = 'Choy';
