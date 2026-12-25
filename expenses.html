@@ -27,7 +27,25 @@ function persist(){localStorage.setItem(KEY,JSON.stringify(expenses));render()}
 function csvCell(v){let s=String(v??"");if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)}
 el("form").addEventListener("submit",e=>{e.preventDefault();const title=el("title").value.trim(),amount=Number(el("amount").value),date=el("date").value;if(!title||!Number.isSafeInteger(amount)||amount<1||!date){el("status").textContent="Ma’lumotlarni to‘g‘ri kiriting.";return}expenses.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2),title,amount,category:el("category").value,date});el("form").reset();el("date").value=today();el("status").textContent="Xarajat saqlandi.";persist()});
-function render(){const now=today(),ym=now.slice(0,7),sum=a=>a.reduce((s,x)=>s+x.amount,0);el("today").textContent=money(sum(expenses.filter(x=>x.date===now)));el("month").textContent=money(sum(expenses.filter(x=>x.date.startsWith(ym))));el("all").textContent=money(sum(expenses));const months=[...new Set(expenses.map(x=>x.date.slice(0,7)))].sort().reverse(),filter=el("month-filter"),old=filter.value;filter.innerHTML='<option value="all">Barcha oylar</option>'+months.map(m=>'<option value="'+m+'">'+m+'</option>').join("");filter.value=months.includes(old)?old:"all";const shown=expenses.filter(x=>filter.value==="all"||x.date.startsWith(filter.value));el("list").innerHTML=shown.map(x=>'<article class="expense"><div><strong>'+escapeHtml(x.title)+'</strong><br><small>'+escapeHtml(x.category)+' · '+escapeHtml(x.date)+'</small></div><div class="row"><span class="amount">'+money(x.amount)+'</span><button type="button" data-delete="'+escapeHtml(x.id)+'" aria-label="Xarajatni o‘chirish">O‘chirish</button></div></article>').join("")||'<p class="muted">Bu davrda xarajat yo‘q.</p>'};const totals=new Map();shown.forEach(x=>totals.set(x.category,(totals.get(x.category)||0)+x.amount));const categoryTotal=shown.reduce((sum,x)=>sum+x.amount,0);const groups=[...totals.entries()].sort((a,b)=>b[1]-a[1]);el("category-summary").innerHTML=groups.length?groups.map(([name,value])=>{const share=categoryTotal?value/categoryTotal*100:0;return '<div class="category-row"><div class="category-meta"><strong>'+escapeHtml(name)+'</strong><span>'+money(value)+' · '+share.toFixed(1)+'%</span></div><div class="category-track" role="img" aria-label="'+escapeHtml(name)+': '+share.toFixed(1)+' foiz"><div class="category-fill" style="width:'+share.toFixed(2)+'%"></div></div></div>'}).join(""):'<p class="muted">Tahlil uchun xarajatlar yo‘q.</p>'}
+function render(){
+ const now=today(),ym=now.slice(0,7),sum=a=>a.reduce((s,x)=>s+x.amount,0);
+ el("today").textContent=money(sum(expenses.filter(x=>x.date===now)));
+ el("month").textContent=money(sum(expenses.filter(x=>x.date.startsWith(ym))));
+ el("all").textContent=money(sum(expenses));
+ const months=[...new Set(expenses.map(x=>x.date.slice(0,7)))].sort().reverse(),filter=el("month-filter"),old=filter.value;
+ filter.innerHTML='<option value="all">Barcha oylar</option>'+months.map(m=>'<option value="'+m+'">'+m+'</option>').join("");
+ filter.value=months.includes(old)?old:"all";
+ const shown=expenses.filter(x=>filter.value==="all"||x.date.startsWith(filter.value));
+ el("list").innerHTML=shown.map(x=>'<article class="expense"><div><strong>'+escapeHtml(x.title)+'</strong><br><small>'+escapeHtml(x.category)+' · '+escapeHtml(x.date)+'</small></div><div class="row"><span class="amount">'+money(x.amount)+'</span><button type="button" data-delete="'+escapeHtml(x.id)+'" aria-label="Xarajatni o‘chirish">O‘chirish</button></div></article>').join("")||'<p class="muted">Bu davrda xarajat yo‘q.</p>';
+ const totals=new Map();
+ shown.forEach(x=>totals.set(x.category,(totals.get(x.category)||0)+x.amount));
+ const categoryTotal=shown.reduce((sum,x)=>sum+x.amount,0);
+ const groups=[...totals.entries()].sort((a,b)=>b[1]-a[1]);
+ el("category-summary").innerHTML=groups.length?groups.map(([name,value])=>{
+  const share=categoryTotal?value/categoryTotal*100:0;
+  return '<div class="category-row"><div class="category-meta"><strong>'+escapeHtml(name)+'</strong><span>'+money(value)+' · '+share.toFixed(1)+'%</span></div><div class="category-track" role="img" aria-label="'+escapeHtml(name)+': '+share.toFixed(1)+' foiz"><div class="category-fill" style="width:'+share.toFixed(2)+'%"></div></div></div>';
+ }).join(""):'<p class="muted">Tahlil uchun xarajatlar yo‘q.</p>';
+}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 el("list").addEventListener("click",e=>{const b=e.target.closest("[data-delete]");if(!b)return;if(!confirm("Ushbu xarajat o‘chirilsinmi?"))return;expenses=expenses.filter(x=>x.id!==b.dataset.delete);persist()});
 el("month-filter").addEventListener("change",render);
