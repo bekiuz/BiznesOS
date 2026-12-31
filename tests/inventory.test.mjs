@@ -13,11 +13,12 @@ function createApp() {
   elements.amount.value = '1';
   const localStorage = { bizProducts: '[]', bizSales: '[]' };
   const alerts = [];
+  let promptValue = null;
   const context = {
     document: { getElementById: id => elements[id] },
     localStorage,
     alert: message => alerts.push(message),
-    prompt: () => null,
+    prompt: () => promptValue,
     confirm: () => true,
     stats: elements.stats,
     products: elements.products,
@@ -27,7 +28,7 @@ function createApp() {
   };
   vm.createContext(context);
   vm.runInContext(script, context);
-  return { context, elements, localStorage, alerts };
+  return { context, elements, localStorage, alerts, setPrompt: value => { promptValue = value; } };
 }
 
 test('rejects fractional inventory quantities', () => {
@@ -88,4 +89,35 @@ test('escapes product names before rendering HTML', () => {
   app.context.add();
   assert.ok(app.elements.products.innerHTML.includes('&lt;img'));
   assert.ok(!app.elements.products.innerHTML.includes('<img'));
+});
+
+
+test('rejects fractional and non-positive stock additions', () => {
+  for (const value of ['1.5', '0', '-2']) {
+    const app = createApp();
+    app.elements.name.value = 'Qalam';
+    app.elements.price.value = '2000';
+    app.elements.qty.value = '4';
+    app.context.add();
+    const item = JSON.parse(app.localStorage.bizProducts)[0];
+    app.setPrompt(value);
+    app.context.addStock(item.id);
+    assert.equal(JSON.parse(app.localStorage.bizProducts)[0].q, 4);
+  }
+});
+
+test('rejects fractional and non-positive sale quantities', () => {
+  for (const value of ['1.5', '0', '-1']) {
+    const app = createApp();
+    app.elements.name.value = 'Daftar';
+    app.elements.price.value = '5000';
+    app.elements.qty.value = '4';
+    app.context.add();
+    const item = JSON.parse(app.localStorage.bizProducts)[0];
+    app.elements.product.value = String(item.id);
+    app.elements.amount.value = value;
+    app.context.sell();
+    assert.equal(JSON.parse(app.localStorage.bizProducts)[0].q, 4);
+    assert.equal(JSON.parse(app.localStorage.bizSales).length, 0);
+  }
 });
