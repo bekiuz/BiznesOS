@@ -121,3 +121,38 @@ test('rejects fractional and non-positive sale quantities', () => {
     assert.equal(JSON.parse(app.localStorage.bizSales).length, 0);
   }
 });
+
+test('rejects inventory quantities above the safe integer range', () => {
+  const app = createApp();
+  app.elements.name.value = 'Qalam';
+  app.elements.price.value = '2000';
+  app.elements.qty.value = '9007199254740992';
+  app.context.add();
+  assert.equal(JSON.parse(app.localStorage.bizProducts).length, 0);
+});
+
+test('rejects stock additions that would exceed the safe integer range', () => {
+  const app = createApp();
+  app.elements.name.value = 'Qalam';
+  app.elements.price.value = '2000';
+  app.elements.qty.value = '9007199254740990';
+  app.context.add();
+  const item = JSON.parse(app.localStorage.bizProducts)[0];
+  app.setPrompt('2');
+  app.context.addStock(item.id);
+  assert.equal(JSON.parse(app.localStorage.bizProducts)[0].q, 9007199254740990);
+});
+
+test('rejects a sale whose total exceeds the safe integer range', () => {
+  const app = createApp();
+  app.elements.name.value = 'Max product';
+  app.elements.price.value = '9007199254740991';
+  app.elements.qty.value = '2';
+  app.context.add();
+  const item = JSON.parse(app.localStorage.bizProducts)[0];
+  app.elements.product.value = String(item.id);
+  app.elements.amount.value = '2';
+  app.context.sell();
+  assert.equal(JSON.parse(app.localStorage.bizProducts)[0].q, 2);
+  assert.equal(JSON.parse(app.localStorage.bizSales).length, 0);
+});
